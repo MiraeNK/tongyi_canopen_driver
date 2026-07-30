@@ -1,0 +1,76 @@
+tongyi_canopen_node:
+  ros__parameters:
+
+    # ── CAN interface ─────────────────────────────────────────────────────────
+    can_interface: can0
+
+    # ── Velocity unit ─────────────────────────────────────────────────────────
+    # TongYi raw unit = 0.1 rpm  →  raw = rpm × 10
+    velocity_unit_raw_per_rpm: 10.0
+
+    # ── Gearbox ───────────────────────────────────────────────────────────────
+    # Ratio motor:wheel (encoder is on motor shaft).
+    # Calibrate with a 3 m straight run: odom_dist / actual_dist = ratio.
+    # Example measured value for polebot_amr: 31.77
+    gear_ratio: 31.77
+
+    # ── Speed limits ──────────────────────────────────────────────────────────
+    # Motor-side limit (rpm). At gear 31.77: max_wheel ≈ 31.5 rpm ≈ 0.26 m/s.
+    # Increase only after verifying drive behaviour at low speeds.
+    max_motor_rpm: 1000.0
+
+    # Safety: zero the motors if no command is received within this window.
+    command_timeout_s: 0.5
+
+    # Control loop frequency (Hz). Must match or exceed your planner rate.
+    control_hz: 50.0
+
+    # ── Ramp / acceleration ───────────────────────────────────────────────────
+    # Software setpoint slew (wheel rpm/s). Prevents wheel-slip at startup.
+    # Set to 0.0 to disable.
+    max_wheel_accel_rpm_per_s: 30.0
+
+    # Drive-internal ramp (motor rpm/s) written to both drives at enable time
+    # (objects 0x6083 / 0x6084). Keeps both drives in sync → no startup veer.
+    # Set to 0.0 to skip the SDO write and rely on stored drive values.
+    profile_acceleration_rpm_per_s: 1000.0
+
+    # ── Startup behaviour ─────────────────────────────────────────────────────
+    # Keep false for first test — enable manually via the ~/enable service.
+    auto_enable: false
+    send_zero_on_start: true
+
+    # ── Motor node IDs and sign conventions ───────────────────────────────────
+    # command_sign: flips the raw velocity sent to the drive.
+    #   +1 = forward command is positive raw.
+    #   -1 = forward command is negative raw (physically reversed motor mount).
+    # feedback_sign: flips the raw velocity read from the drive.
+    #   Adjust if your odom integrates backwards.
+    left:
+      node_id: 11
+      command_sign: 1
+      feedback_sign: -1
+
+    right:
+      node_id: 10
+      command_sign: -1
+      feedback_sign: 1
+
+    # ── Differential drive geometry ───────────────────────────────────────────
+    # wheel_radius: tyre rolling radius in metres.
+    # wheel_base:   lateral distance between the two contact patches in metres.
+    #               Calibrate by rotating N full turns and measuring heading error:
+    #               calibrated = estimated × (N × 360 deg) / measured_deg
+    wheel_radius: 0.079
+    wheel_base: 0.5473
+
+    # ── Odometry frames ───────────────────────────────────────────────────────
+    odom_frame_id: odom
+    base_frame_id: base_link
+    publish_tf: true
+
+    # ── TPDO3 periodic feedback ───────────────────────────────────────────────
+    # Forces TongYi TPDO3 (actual velocity) to be sent at this interval (ms)
+    # regardless of whether the value changed. Keeps odom smooth during
+    # slow / stop-and-go motion. 20 ms → 50 Hz, matching control_hz above.
+    feedback_event_timer_ms: 20

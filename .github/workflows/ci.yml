@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    name: Build on ROS 2 Jazzy (Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+
+    steps:
+      # ── 1. Checkout ──────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── 2. Setup ROS 2 Jazzy ─────────────────────────────────────────────────
+      - name: Setup ROS 2 Jazzy
+        uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: jazzy
+
+      # ── 3. Create workspace and place package ────────────────────────────────
+      - name: Create workspace
+        run: |
+          mkdir -p ~/ros2_ws/src
+          cp -r ${{ github.workspace }} ~/ros2_ws/src/tongyi_canopen_driver
+
+      # ── 4. Install ROS dependencies via rosdep ───────────────────────────────
+      - name: Install dependencies (rosdep)
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          cd ~/ros2_ws
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y
+
+      # ── 5. Build with colcon ─────────────────────────────────────────────────
+      - name: Build package
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          cd ~/ros2_ws
+          colcon build \
+            --packages-select tongyi_canopen_driver \
+            --cmake-args -DCMAKE_BUILD_TYPE=Release
+
+      # ── 6. Verify installed files exist ──────────────────────────────────────
+      - name: Verify install artifacts
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source ~/ros2_ws/install/setup.bash
+          ros2 pkg list | grep tongyi_canopen_driver
+          echo "✅ Package found in ROS 2 environment"

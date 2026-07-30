@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>tongyi_canopen_driver</name>
+  <version>1.0.0</version>
+  <description>
+    ROS 2 (Jazzy) SocketCAN driver for TongYi Automation IxLII CANopen servo drives
+    in CiA-402 Profile Velocity mode. Communicates over Linux SocketCAN (can0),
+    subscribes to /cmd_vel, publishes /odom and the odom→base_link TF transform.
+    Includes helpers for CAN interface setup and live odometry display.
+  </description>
+
+  <maintainer email="todo@example.com">TODO</maintainer>
+  <author>Contributors</author>
+
+  <license>MIT</license>
+
+  <url type="repository">https://github.com/MiraeNK/tongyi_canopen_driver</url>
+  <url type="bugtracker">https://github.com/MiraeNK/tongyi_canopen_driver/issues</url>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- Runtime + build dependencies -->
+  <depend>rclcpp</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>tf2_ros</depend>
+
+  <!-- Optional: keyboard teleop for manual testing -->
+  <exec_depend>teleop_twist_keyboard</exec_depend>
+
+  <!-- System: Linux SocketCAN (linux-headers / can-utils via apt) -->
+  <!-- rosdep key: can-utils -->
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,33 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# ROS 2 workspace build artifacts (do NOT commit these)
+build/
+install/
+log/
+
+# CMake cache
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Clangd cache
+.cache/
+compile_commands.json
+
+# Python virtual environments
+.env
+.venv
+venv/
